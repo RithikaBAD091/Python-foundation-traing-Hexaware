@@ -1,0 +1,8 @@
+-- COMMAND 1: HIGHEST-FEE COURSE ENROLLMENT REPORT
+SELECT Learner.Learner_ID, Learner.Learner_Name, Course.Course_Name, Course.Fee FROM Learner INNER JOIN Enrollment ON Learner.Learner_ID = Enrollment.Learner_ID INNER JOIN Course ON Enrollment.Course_ID = Course.Course_ID WHERE Course.Fee = (SELECT MAX(Course.Fee) FROM Course WHERE Course.Fee = (SELECT MAX(Fee) FROM Course));
+
+-- COMMAND 2: ABOVE-AVERAGE ATTENDANCE REPORT
+SELECT Learner.Learner_Name, COUNT(Attendance.Attendance_ID) AS Total_Present_Attendance FROM Learner INNER JOIN Enrollment ON Learner.Learner_ID = Enrollment.Learner_ID INNER JOIN Attendance ON Enrollment.Enrollment_ID = Attendance.Enrollment_ID GROUP BY Learner.Learner_ID, Learner.Learner_Name HAVING COUNT(Attendance.Attendance_ID) > (SELECT AVG(Attendance_Count) FROM (SELECT COUNT(Attendance.Attendance_ID) AS Attendance_Count FROM Learner INNER JOIN Enrollment ON Learner.Learner_ID = Enrollment.Learner_ID INNER JOIN Attendance ON Enrollment.Enrollment_ID = Attendance.Enrollment_ID GROUP BY Learner.Learner_ID) AS Learner_Attendance);
+
+-- COMMAND 3: TRAINER WORKLOAD REPORT
+SELECT Trainer.Trainer_ID, Trainer.Trainer_Name, COUNT(Batch.Batch_ID) AS Total_Batches FROM Trainer INNER JOIN Batch ON Trainer.Trainer_ID = Batch.Trainer_ID GROUP BY Trainer.Trainer_ID, Trainer.Trainer_Name HAVING COUNT(Batch.Batch_ID) > (SELECT AVG(Batch_Count) FROM (SELECT COUNT(Batch.Batch_ID) AS Batch_Count FROM Trainer INNER JOIN Batch ON Trainer.Trainer_ID = Batch.Trainer_ID GROUP BY Trainer.Trainer_ID) AS Trainer_Batch_Count);
