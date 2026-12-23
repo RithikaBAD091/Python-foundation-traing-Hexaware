@@ -1,0 +1,239 @@
+A. Brute Force
+1. Find all duplicate numbers in a list.
+2. Find all pairs whose sum equals a given target.
+3. Find the largest and smallest number in an array.
+4. Check whether a string is a palindrome using a simple approach.
+ 
+ 
+B. Greedy Approach
+5. Implement the Coin Change problem.
+6. Select the maximum number of non-overlapping activities.
+7. Find the minimum number of platforms required for trains (challenge).
+8. Select jobs to maximize profit using a deadline-based greedy strategy (challenge).
+ 
+ 
+C. Divide and Conquer
+9. Find the maximum element in an array using recursion.
+10. Find the minimum and maximum elements using Divide and Conquer.
+11. Implement Merge Sort.
+12. Implement Quick Sort.
+ 
+ 
+D. Dynamic Programming
+13. Generate the Fibonacci series using Dynamic Programming.
+14. Solve the Climbing Stairs problem.
+15. Find the minimum number of coins required to make a given amount.
+16. Find the maximum sum of non-adjacent elements in an array.
+
+
+def linear_search(arr, target):
+    for i in range(len(arr)):
+        if arr[i]==target:
+            return i
+    return -1
+ 
+def binary_search(arr,target):
+    low=0
+    high=len(arr)-1
+ 
+    while low<=high:
+        mid=(low+high)//2
+        if arr[mid]==target:
+            return mid
+        elif arr[mid]<target:
+            low=mid+1
+        else:
+            high=mid-1
+    return-1
+ 
+ 
+numbers =[10,20,30,40,50,60,70]
+ 
+target=50
+ 
+result1=binary_search(numbers,target)
+ 
+result2=linear_search(numbers,target)
+ 
+if ((result1!=-1) and (result2!=-1)):
+    if(result1!=-1):
+        print("element found at index:",result1)
+    else:
+         print("element found at index:",result2)
+else:
+    print("Element not found")
+ 
+1) what is the difference between binary and lineer searches
+ 
+1) what is sorting and types of sorting with name 
+ 
+14:40
+ 
+14:50
+ 
+def bubble_sort(arr):
+    n=len(arr)
+    for i in range(n):
+        swapped = False
+        for j in range(0,n-i-1):
+            if arr[j]>arr[j+1]:
+                arr[j],arr[j+1]=arr[j+1],arr[j]
+                swapped=True
+        if not swapped:
+            break
+ 
+    return arr
+ 
+def selection_sort(arr):
+    n= len(arr)
+ 
+    for i in range(n):
+        min_index=i
+        for j in range(i+1,n):
+            if arr[j]<arr[min_index]:
+                min_index=j
+        arr[i],arr[min_index]=arr[min_index],arr[i]
+    return arr
+ 
+def insertion_sort(arr):
+    for i in range(1,len(arr)):
+        key=arr[i]
+        j=i-1
+ 
+        while j>=0 and arr[j]>key:
+            arr[j+1]=arr[j]
+            j-=1
+        arr[j+1]=key
+    return arr
+ 
+numbers=[8,3,1,7,4]
+ 
+def merge_sort(arr):
+    if(len(arr)<=1):
+        return arr
+ 
+    mid= len(arr)//2
+    left=arr[:mid]
+    right=arr[mid:]
+ 
+    sorted_left = merge_sort(left)
+    sorted_right=merge_sort(right)
+ 
+    return merge(sorted_left,sorted_right)
+ 
+def merge(left,right):
+    result=[]
+    i=0
+    j=0
+ 
+    while i<len(left) and j<len(right):
+        if left[i]<=right[j]:
+            result.append(left[i])
+            i+=1
+        else:
+            result.append(right[j])
+            j+=1
+    result.extend(left[i:])
+    result.extend(right[j:])
+    return result
+ 
+print("bubble Sorted: " , bubble_sort(numbers))
+ 
+print("Selection Sorted: " , selection_sort(numbers))
+ 
+print("insertion Sorted: " , insertion_sort(numbers))
+ 
+print("Merge Sorted: " , merge_sort(numbers))
+
+
+
+Python Foundation Training – Capstone Project
+Project Name: Training Management System (TMS)
+1. Project Overview
+The objective of this capstone project is to design and plan a Training Management System (TMS) that helps training organisations manage learners, courses, batches, trainers, enrollments, attendance and assessment scores.
+Throughout the training, we will build this project step by step, applying Python programming, Data Structures, Algorithms, Agile methodology and JIRA.
+Note: The initial phase focuses on Python algorithms and data structures. Database integration and complete application development are not part of the current Phase 0 deliverables.
+2. Capstone Progress and Activities
+Day 1 – Phase 0: Problem Framing (Part 1)
+Technology: Python
+Activities:
+Implement Linear Search and Binary Search.
+Implement sorting algorithms.
+Identify duplicate learner records using Sets.
+Process learner records and assessment scores.
+Analyse time and space complexity.
+Deliverables:
+Working Python implementations.
+Lab solutions.
+Complexity justification note.
+Day 2 – Phase 0: Problem Framing (Part 2)
+Technology: Python
+Activities:
+Implement Binary Search Tree (BST).
+Perform Inorder, Preorder and Postorder traversals.
+Implement hashing and dictionary operations.
+Represent course prerequisites using graphs.
+Implement BFS and DFS.
+Practise Two-Pointer and Sliding Window techniques.
+Business Problem Analysis:
+Identify the following TMS entities:
+Learner
+Course
+Batch
+Trainer
+Enrollment
+Attendance
+Assessment_Score
+Prepare an algorithm and data-structure decision table for the major TMS operations.
+Deliverables:
+TMS business problem statement.
+Entity list.
+Algorithm/Data Structure decision table.
+Day 3 – Capstone Sprint 0: Planning (Part 1)
+Technology: Agile, Scrum and JIRA
+Objective: Convert the TMS business requirements into a prioritised and estimated Product Backlog.
+Activities:
+Write the Product Vision statement.
+Create the Product Backlog using the Day 2 problem statement.
+Identify Epics and Features.
+Break Epics into User Stories.
+Write User Stories using:
+As a [role], I want [goal], so that [benefit].
+Apply INVEST criteria to user stories.
+Write Acceptance Criteria using Given/When/Then.
+Define and agree on Definition of Ready (DoR) and Definition of Done (DoD).
+Prioritise backlog items using MoSCoW.
+Estimate stories using Fibonacci Story Points.
+Participate in Planning Poker.
+Create the TMS Scrum project and publish the backlog on the JIRA board.
+Deliverable:
+TMS Product Vision.
+Prioritised Product Backlog.
+Epics, Features and User Stories.
+Acceptance Criteria.
+DoR and DoD.
+Story Point estimates.
+Live JIRA board.
+3. Suggested TMS Functional Modules
+The following modules will help organise the project requirements:
+Epic	Functional Area
+Learner Management	Register, search and update learner details
+Course Management	Manage courses and categories
+Batch Management	Create batches and assign trainers
+Enrollment Management	Enroll learners into courses and batches
+Attendance Management	Record and track daily attendance
+Assessment Management	Record scores and generate performance reports
+These modules will be used to create Features and User Stories during the Day 3 workshop.
+4. Expected Capstone Outcome by End of Day 3
+By the end of Day 3, each candidate/team should have:
+Completed the Python algorithm and data-structure exercises from Days 1 and 2.
+Defined the TMS business problem and entities.
+Prepared the algorithm/data-structure decision table.
+Created the TMS Product Vision.
+Created and prioritised the Product Backlog.
+Written User Stories and Acceptance Criteria.
+Defined DoR and DoD.
+Estimated stories using Story Points.
+Published the backlog on a JIRA Scrum board.
+Important: The objective is to understand how a real-world software project moves from problem identification and technical analysis to Agile planning. We will use the same TMS project throughout the capstone activities.
+ 

@@ -1,0 +1,95 @@
+
+
+In the meet earlier we discuss our project requirements, identify the database requirements, finalize our Sprint Goal and decide the tasks for Sprint 1.
+
+we focused on the database architecture and connectivity for our Training Management System.
+
+As a team, we discussed using two databases: SQL Server and MongoDB.
+
+We decided to use SQL Server for structured and relational data, including learner details, trainer details, course information, batch details, enrollment records, attendance and assessment results.
+
+We discussed using MongoDB for flexible data such as learner activity logs, course progress, feedback, notifications and audit logs.
+
+We also discussed how our Python FastAPI backend will connect the application with both databases.
+
+Now, I would like to involve our Product Owner in this discussion.
+
+From the Product Owner's perspective, we need to understand which data and functionalities are most important for the initial release.
+
+Could you please clarify which modules should be given higher priority in Sprint 1? 
+
+For Sprint 1, our main focus is to establish database connectivity, configure the required connections, create the initial tables and collections, and test basic data insertion and retrieval.
+
+We also identified some important points to consider, such as secure database credentials, proper error handling and testing the connections.
+
+Our next step is to divide the database-related tasks among the team members, track our progress in Jira and work towards achieving our Sprint Goal.
+
+Thank you.
+
+
+
+For our Waiting List for Course Registration feature, we created a User Story under the Enrollment Management Epic in Jira.
+
+The User Story is TMS2-14, titled "Waiting List for Course Registration".
+
+After creating the story, we divided the implementation into 10 smaller subtasks to make the development process easier to manage and track.
+
+We started with the database structure because we need to store learner details, batch information, waiting-list status and positions.
+
+Next, we planned the automatic waiting-list registration process. When a batch reaches its maximum capacity, new learners should be added to the waiting list.
+
+We also included sequential position assignment and displaying the learner's current position so that the registration order is maintained using FIFO.
+
+For seat allocation, we created separate subtasks to detect cancellations, identify the next eligible learner, send notifications and update the remaining waiting-list positions.
+
+Finally, we included a testing task to verify the complete waiting-list registration and seat allocation process.
+
+We assigned the subtasks to team members so that responsibilities could be distributed and progress could be tracked in Jira.
+
+Currently, the listed tasks are in the To Do status, which means they have been created but are not yet marked as completed.
+
+Our objective is to implement and test the complete waiting-list process successfully.
+
+
+
+
+
+
+
+
+1. Three manual activities that can be automated
+1. Checking course availability
+
+Normally, an administrator may manually check whether a course batch has available seats. We can automate this by making the system check seat availability whenever a learner tries to register.
+
+2. Adding learners to the waiting list
+
+Instead of manually maintaining a waiting list, the system can automatically add learners when a course batch reaches its maximum capacity.
+
+3. Sending seat availability notifications
+
+When an enrolled learner cancels, the system can automatically identify the first learner in the waiting list and send a notification about the available seat.
+2. Three advantages of CI/CD
+1. Early bug detection
+
+CI/CD automatically runs tests whenever developers update their code. This helps identify errors in course registration, enrollment and attendance at an early stage.
+
+2. Better code quality
+
+Tools like SonarQube can analyse our TMS code and identify bugs, code smells and potential security issues.
+
+3. Team collaboration
+
+CI/CD allows multiple developers to integrate their code changes regularly, making it easier for our team to work together on SQL Server, MongoDB and backend development.
+3. Three ways CI/CD supports Definition of Done
+1. Build verification
+
+CI/CD checks whether the TMS application builds successfully without compilation or build errors.
+
+2. Unit testing
+
+Automated tests verify whether individual functionalities, such as course registration and waiting-list operations, work correctly.
+
+3. Integration testing
+
+Integration tests verify whether the backend communicates correctly with SQL Server and MongoDB and whether data is stored and retrieved properly.

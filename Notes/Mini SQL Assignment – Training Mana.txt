@@ -1,0 +1,561 @@
+https://www.geeksforgeeks.org/sql/sql-join-set-1-inner-left-right-and-full-joins/
+ 
+https://www.w3schools.com/sql/sql_join.asp
+ 
+https://www.programiz.com/sql/join
+ 
+
+
+
+
+
+Mini SQL Assignment – Training Management System
+Duration: 30 Minutes
+Tool: SQL Server + SSMS
+Task 1 – Basic Concepts (5 Minutes)
+Answer briefly:
+What is a database?
+What is the difference between DBMS and RDBMS?
+What is the difference between SQL and NoSQL?
+What are MDF and LDF files?
+What are ACID properties?
+Task 2 – Database and Table Creation (10 Minutes)
+Create a database named TMS_PracticeDB.
+Create a table named Learner with these columns:
+Column	Data Type
+Learner_ID	INT
+Learner_Name	VARCHAR(50)
+Email	VARCHAR(100)
+Age	INT
+City	VARCHAR(50)
+Apply:
+PRIMARY KEY on Learner_ID
+NOT NULL on Learner_Name
+UNIQUE on Email
+CHECK on Age (Age greater than 18)
+Task 3 – Insert and Retrieve Data (10 Minutes)
+Insert five learner records.
+Display all learner records.
+Display only Learner_Name and City.
+Display learners from Jodhpur.
+Display learners older than 25.
+Display learners whose names start with 'A'.
+Task 4 – Update and Delete (5 Minutes)
+Update the city of one learner.
+Update the age of one learner.
+Delete one learner record.
+Explain the difference between DELETE, TRUNCATE and DROP.
+Submission
+Save SQL commands in Mini_TMS_Assignment.sql.
+Share screenshots of table creation and query output.
+Be prepared to explain your SQL queries.
+
+
+
+### Questions
+ 
+1. Display all course names in uppercase.
+2. Display each course name and its name length.
+3. Display course name, fee and 18% GST amount.
+4. Display the current date and time.
+5. Display each enrollment ID with its enrollment year and month.
+6. Count the total number of learners.
+7. Calculate the total and average course fee.
+8. Count the total enrollments for each Course_ID.
+9. Display only those courses having more than one enrollment.
+10. Display the maximum and minimum course fee.
+ 
+### Challenge
+ 
+Display Course_ID and total enrollments, but show only courses having at least two enrollments.
+
+
+
+day -7
+
+Part A – Single-row Subqueries
+Q1. Display courses whose fee is greater than the average fee of all courses.
+SELECT *
+FROM Course
+WHERE Fee > (
+    SELECT AVG(Fee)
+    FROM Course
+);
+
+
+Q2. Find the learner(s) who have the highest age in the Learner table.
+SELECT *
+FROM Learner
+WHERE Age = (
+    SELECT MAX(Age)
+    FROM Learner
+);
+
+
+Q3. Display assessment records where the score is greater than the overall average assessment score.
+SELECT *
+FROM Assessment_Score
+WHERE Score > (
+    SELECT AVG(Score)
+    FROM Assessment_Score
+);
+
+
+Part B – Multi-row Subqueries: IN and NOT IN
+Q4. Display learners who have enrolled in at least one course.
+SELECT *
+FROM Learner
+WHERE Learner_ID IN (
+    SELECT Learner_ID
+    FROM Enrollment
+);
+
+
+Q5. Display courses in which at least one learner has enrolled.
+SELECT *
+FROM Course
+WHERE Course_ID IN (
+    SELECT B.Course_ID
+    FROM Batch B
+    INNER JOIN Enrollment E
+        ON B.Batch_ID = E.Batch_ID
+);
+
+
+Q6. Find learners who have not enrolled in any course. Use NOT EXISTS or NOT IN. Consider the NULL behaviour of NOT IN.
+SELECT *
+FROM Learner L
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Enrollment E
+    WHERE E.Learner_ID = L.Learner_ID
+);
+
+
+Part C – EXISTS and NOT EXISTS
+Q7. Display learners for whom at least one enrollment record exists.
+SELECT *
+FROM Learner L
+WHERE EXISTS (
+    SELECT 1
+    FROM Enrollment E
+    WHERE E.Learner_ID = L.Learner_ID
+);
+
+
+Q8. Display courses for which no enrollment record exists.
+SELECT *
+FROM Course C
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Batch B
+    INNER JOIN Enrollment E
+        ON B.Batch_ID = E.Batch_ID
+    WHERE B.Course_ID = C.Course_ID
+);
+
+
+Part D – ANY and ALL
+Q9. Display courses whose fee is greater than the fee of ANY course taught in the TMS database.
+SELECT *
+FROM Course
+WHERE Fee > ANY (
+    SELECT Fee
+    FROM Course
+);
+
+
+Q10. Display courses whose fee is greater than ALL other course fees.
+SELECT *
+FROM Course C
+WHERE Fee > ALL (
+    SELECT Fee
+    FROM Course
+    WHERE Course_ID <> C.Course_ID
+);
+
+
+Part E – Nested and Correlated Subqueries
+Q11. Find learners who are enrolled in the course having the highest fee.
+SELECT *
+FROM Learner
+WHERE Learner_ID IN (
+    SELECT E.Learner_ID
+    FROM Enrollment E
+    INNER JOIN Batch B
+        ON E.Batch_ID = B.Batch_ID
+    WHERE B.Course_ID = (
+        SELECT TOP 1 Course_ID
+        FROM Course
+        ORDER BY Fee DESC
+    )
+);
+
+
+Q12. Find the highest assessment score for each course using a correlated subquery.
+SELECT
+    C.Course_Name,
+    A.Score
+FROM Course C
+INNER JOIN Batch B
+    ON C.Course_ID = B.Course_ID
+INNER JOIN Enrollment E
+    ON B.Batch_ID = E.Batch_ID
+INNER JOIN Assessment_Score A
+    ON E.Enrollment_ID = A.Enrollment_ID
+WHERE A.Score = (
+    SELECT MAX(A2.Score)
+    FROM Assessment_Score A2
+    INNER JOIN Enrollment E2
+        ON A2.Enrollment_ID = E2.Enrollment_ID
+    INNER JOIN Batch B2
+        ON E2.Batch_ID = B2.Batch_ID
+    WHERE B2.Course_ID = C.Course_ID
+);
+
+
+Q13. Find learners whose attendance count is greater than the average attendance count per learner.
+WITH LearnerAttendance AS (
+    SELECT
+        L.Learner_ID,
+        L.Learner_Name,
+        COUNT(A.Attendance_ID) AS Attendance_Count
+    FROM Learner L
+    LEFT JOIN Enrollment E
+        ON L.Learner_ID = E.Learner_ID
+    LEFT JOIN Attendance A
+        ON E.Enrollment_ID = A.Enrollment_ID
+    GROUP BY
+        L.Learner_ID,
+        L.Learner_Name
+)
+SELECT *
+FROM LearnerAttendance
+WHERE Attendance_Count > (
+    SELECT AVG(CAST(Attendance_Count AS DECIMAL(10,2)))
+    FROM LearnerAttendance
+);
+
+
+Part F – Derived Tables and CTEs
+Q14. Calculate the total enrollment count for each course using a derived table in the FROM clause, and display the course name with its enrollment count.
+SELECT
+    C.Course_Name,
+    ISNULL(D.Total_Enrollments, 0) AS Total_Enrollments
+FROM Course C
+LEFT JOIN (
+    SELECT
+        B.Course_ID,
+        COUNT(E.Enrollment_ID) AS Total_Enrollments
+    FROM Batch B
+    INNER JOIN Enrollment E
+        ON B.Batch_ID = E.Batch_ID
+    GROUP BY B.Course_ID
+) AS D
+    ON C.Course_ID = D.Course_ID;
+
+
+Q15. Using a CTE, calculate trainer-wise batch counts and display trainers whose batch count is above the average batch count.
+WITH TrainerBatchCounts AS (
+    SELECT
+        T.Trainer_ID,
+        T.Trainer_Name,
+        COUNT(B.Batch_ID) AS Total_Batches
+    FROM Trainer T
+    LEFT JOIN Batch B
+        ON T.Trainer_ID = B.Trainer_ID
+    GROUP BY
+        T.Trainer_ID,
+        T.Trainer_Name
+)
+SELECT *
+FROM TrainerBatchCounts
+WHERE Total_Batches > (
+    SELECT AVG(CAST(Total_Batches AS DECIMAL(10,2)))
+    FROM TrainerBatchCounts
+);
+
+
+
+
+select L.learner_ID,L.Learner_Name,E.Enrollment_ID 
+from Learner L inner join Enrollment E on L.Learner_ID=E.Learner_ID;
+ 
+select L.Learner_Name,E.Enrollment_ID 
+from Learner L Left join Enrollment E on L.Learner_ID=E.Learner_ID;
+ 
+select L.Learner_Name,E.Enrollment_ID 
+from Learner L Right join Enrollment E on L.Learner_ID=E.Learner_ID;
+ 
+select L.Learner_Name,E.Enrollment_ID 
+from Learner L full outer join Enrollment E on L.Learner_ID=E.Learner_ID;
+ 
+select L.Learner_Name,C.Course_Name 
+from Learner L Cross join Course C;
+ 
+select C.Course_Name, Count(E.Enrollment_ID) As Total_enrollements
+from Course C Left join Enrollment E on C.Course_ID=E.Course_ID group by C.Course_Name;
+ 
+ 
+select * from Course;
+ 
+SELECT Course_Name, Fee
+FROM   Course
+WHERE  Fee = (SELECT MAX(Fee) FROM Course);
+ 
+SELECT Course_Name, Fee
+FROM   Course
+WHERE  Fee >=(SELECT AVG(Fee) FROM Course);
+ 
+insert into Learner values(106,'bhavi','b@gmail.com',38,'bali');
+ 
+select * from Enrollment;
+select * from Learner;
+ 
+select * from Enrollment where Learner_ID!=(select Learner_ID from Learner where Age>30);
+ 
+select * from Learner where Learner_ID not in (select Learner_ID from Enrollment);
+select * from Learner where exists (select 1 from Enrollment);
+--Business Requirement:- Display Learner names and their enrollment IDs--
+select L.Learner_ID,L.Learner_Name,E.Enrollment_ID,E.Enrollment_Date 
+from Learner L Inner join Enrollment E on L.Learner_ID=E.Learner_ID;
+ 
+--Business Requirement:- Display each enrollemnt with its course name and fee--
+select E.Enrollment_ID, E.Learner_ID, C.Course_Name,C.Fee
+from Enrollment E inner join Course C on E.Course_ID=C.Course_ID;
+ 
+--Which Trainer Assign to each batch
+select B.Batch_ID, B.Batch_Name ,T.Trainer_Name 
+from Batch B inner join Trainer T on B.Trainer_ID=T.Trainer_ID;
+ 
+--Display enrollment IDs and attendance dates and status
+select E.Enrollment_ID, E.Learner_ID, A.Attendance_Date, A.Status from 
+Enrollment E inner join Attendance A on E.Enrollment_ID=A.Attendance_ID;
+ 
+-- Display Learner name, course name and enrollment date
+select L.Learner_Name,C.Course_Name,E.Enrollment_Date 
+from Learner L inner join Enrollment E on L.Learner_ID=E.Learner_ID 
+inner join Course C on E.Course_ID= C.Course_ID;
+ 
+--Find batches for same course
+select * from Batch;
+insert into Batch values(104,'Python Full Stack',1,1);
+select B1.Batch_Name as First_Batch, B2.Batch_Name as Second_Batch, B1.Course_ID from Batch B1 inner join
+Batch B2 on B1.Course_ID=B2.Course_ID where B1.Batch_ID<B2.Batch_ID;
+ 
+--batches assigned to same trainer
+select B1.Batch_Name as Batch_1,B2.Batch_Name as Batch_2,B1.Trainer_ID from Batch B1 
+inner join Batch B2 on B1.Trainer_ID=B2.Trainer_ID where B1.batch_ID<B2.Batch_ID;
+ 
+select Course_name,Fee from Course where Fee>(select AVG(Fee) from Course);
+ 
+select Course_Name,Fee from Course where Fee=(Select max(fee) from Course);
+ 
+ 
+select Learner_ID,Learner_Name from Learner where Learner_ID IN(select
+Learner_ID from Enrollment);
+ 
+select Course_ID,Course_Name from Course where Course_ID Not in 
+(select Course_ID from Enrollment);
+ 
+ 
+select * from Course;
+insert into Course values(4,'Web development',40,25000);
+ 
+ 
+--In,Exists,Any
+--find learners enrolled in python or java courses
+ 
+select L.Learner_ID,L.Learner_Name from Learner L 
+where not Exists (select 1 from Enrollment E where E.Learner_ID=L.Learner_ID);
+ 
+--courses that have no enrollments
+--Any
+ 
+select Course_name,Fee from Course where fee> 
+Any(select Fee from Course where Course_Name<>'Python Foundation');
+ 
+--ALL operator
+ 
+select Course_Name,Fee from Course where Fee>ALL
+(Select Fee from Course where 
+Course_ID<>(select Course_ID from Course where Course_Name='Python Foundation'));
+ 
+select Course_Name,Fee from Course where Fee>ALL
+(Select Fee from Course where Course_Name<>'Python Foundation');
+
+
+
+
+
+Training Management System (TMS)
+Duration: 60 Minutes
+Technology: Python, SQL Server and MongoDB
+Database: TMS_DB
+Business Scenario
+The training institute wants to analyse learner enrollment, course fees, attendance and assessment performance.
+Complete the following tasks using the existing TMS project.
+Task 1 – Python Problem Solving (10 Minutes)
+Using a list of learner dictionaries:
+learners = [
+    {"id": 101, "name": "Amit", "score": 85},
+    {"id": 102, "name": "Bhavi", "score": 72},
+    {"id": 103, "name": "Ravi", "score": 90},
+    {"id": 104, "name": "Neha", "score": 65},
+    {"id": 105, "name": "Karan", "score": 85}
+]
+Perform these operations:
+Search for learner ID 103 using Linear Search.
+Sort learners by score in descending order.
+Find duplicate scores using a set.
+Calculate the average assessment score.
+Task 2 – SQL Server: Joins and Subqueries (25 Minutes)
+Use the existing SQL Server tables:
+Learner, Course, Trainer, Batch, Enrollment, Attendance, Assessment_Score.
+Write queries for the following:
+Display learner name, enrollment ID and enrollment date using INNER JOIN.
+Display course name and total enrollment count using JOIN and GROUP BY.
+Display batch name with trainer name using Equi Join.
+Use Self Join to find batches belonging to the same course.
+Find courses whose fees are greater than the average course fee using a single-row subquery.
+Find learners who have enrolled using IN.
+Find learners who have never enrolled using NOT EXISTS.
+Find learners whose assessment scores are greater than the overall average score.
+Find the highest-fee course using a nested subquery.
+Task 3 – MongoDB (10 Minutes)
+Use the learner_feedback collection.
+Insert these sample documents if they are not already present:
+db.learner_feedback.insertMany([
+  {learner_id:101, learner_name:"Amit", course:"Python", rating:5},
+  {learner_id:102, learner_name:"Bhavi", course:"Java", rating:4},
+  {learner_id:103, learner_name:"Ravi", course:"Python", rating:3},
+  {learner_id:104, learner_name:"Neha", course:"Java", rating:5}
+])
+Perform:
+Find all learners who gave a rating of 5 using $match.
+Calculate average rating course-wise using $group.
+Display feedback sorted by rating using $sort.
+Display only learner name, course and rating using $project.
+Task 4 – Agile and Scrum (10 Minutes)
+For the TMS project:
+Write one user story for learner attendance management.
+Write two acceptance criteria in Given/When/Then format.
+Assign a Fibonacci story point.
+Write one Sprint Goal.
+Mention two conditions that should be part of the Definition of Done.
+Task 5 – Explanation and Viva (5 Minutes)
+Answer these questions:
+What is the difference between Linear Search and Binary Search?
+What is the difference between a JOIN and a subquery?
+What is the difference between IN and EXISTS?
+What is the purpose of MongoDB $group?
+What is the difference between Product Backlog and Sprint Backlog?
+
+
+
+
+Sprint 1 – Development Increments
+The objective of Sprint 1 is to develop the database layer and reporting functionality of the Training Management System using SQL Server 2025 and MongoDB 8.0.
+Increment 1 – Database Design and Data Setup
+Technology: SQL Server 2025 and MongoDB 8.0
+In this increment, candidates need to design and create the database structure for the Training Management System.
+SQL Server Tasks:
+Create the TMS_DB database.
+Create the following tables:
+Learner
+Course
+Trainer
+Batch
+Enrollment
+Attendance
+Assessment_Score
+Define appropriate columns and data types.
+Apply primary keys and foreign keys.
+Apply constraints such as NOT NULL, UNIQUE, CHECK and DEFAULT wherever required.
+Insert sample records into all tables.
+Establish relationships between the tables.
+MongoDB Tasks:
+Create the TMS_DB database.
+Create the following collections:
+course_content
+learner_feedback
+activity_log
+Insert sample documents into each collection.
+Understand and implement basic CRUD operations.
+Deliverables:
+schema.sql
+seed_data.sql
+collections.js
+seed_data.js
+Increment 2 – Basic Reporting Queries
+Technology: SQL Server 2025 and MongoDB 8.0
+In this increment, candidates need to develop basic reporting functionality using SQL queries and MongoDB operations.
+SQL Server Tasks:
+Retrieve learner enrollment details.
+Display course-wise enrollment counts.
+Generate attendance reports.
+Calculate attendance percentages.
+Generate trainer-wise batch summaries.
+Generate learner assessment score reports.
+Use SQL functions such as string, date and mathematical functions.
+Use aggregate functions such as COUNT, SUM, AVG, MIN and MAX.
+Apply GROUP BY and HAVING clauses.
+Use INNER JOIN, LEFT JOIN, RIGHT JOIN and other required joins to combine information from multiple tables.
+MongoDB Tasks:
+Retrieve course content and learner feedback.
+Filter documents using $match.
+Group records using $group.
+Sort results using $sort.
+Select required fields using $project.
+Combine information from collections using $lookup.
+Use aggregation pipelines to generate basic reports.
+Deliverable:
+reports.sql
+The MongoDB reporting queries should also be maintained in the relevant JavaScript file.
+Increment 3 – Advanced Reporting
+Technology: SQL Server 2025 (Joins and Subqueries) and MongoDB 8.0 (Aggregation Pipeline and $lookup)
+In this increment, candidates need to build more advanced business reports to help management understand course utilisation, learner activity, trainer performance and learner feedback.
+SQL Server Tasks:
+Course Utilisation Report
+Display course details and the number of batches conducted for each course.
+Display total learner enrollments course-wise.
+Identify courses that have no learner enrollments.
+Use joins, GROUP BY, aggregate functions and subqueries.
+Inactive Learner Report
+Identify learners who have not enrolled in any course.
+Identify learners who are enrolled but have no attendance records.
+Display learner details and relevant enrollment information.
+Use LEFT JOIN, NOT EXISTS and subqueries.
+Trainer Performance Report
+Display trainer details and the number of batches assigned to each trainer.
+Calculate the total learners handled by each trainer.
+Calculate average assessment scores for learners associated with each trainer.
+Identify trainers whose average learner assessment score is above the overall average.
+Use multiple joins, aggregate functions and subqueries.
+MongoDB Tasks:
+Feedback Sentiment Report
+Analyse learner feedback using the learner_feedback collection.
+Calculate course-wise feedback counts and average ratings.
+Categorise feedback ratings:
+Rating 4–5: Positive
+Rating 3: Neutral
+Rating 1–2: Negative
+Display the results course-wise using aggregation pipelines.
+Activity Summary Report
+Analyse learner activities using the activity_log collection.
+Group activities by learner and activity type.
+Calculate the total number of activities performed by each learner.
+Sort learners based on their activity counts.
+Use $lookup to combine activity information with learner details.
+Deliverables:
+advanced_reports.sql
+reports.js
+Final Sprint 1 Submission
+At the end of Sprint 1, candidates must submit:
+Database creation and table structure scripts.
+SQL sample data insertion scripts.
+MongoDB collection creation and sample data scripts.
+Basic SQL reporting queries.
+Advanced SQL reporting queries.
+MongoDB aggregation pipelines for basic and advanced reports.
+Important: All scripts must be executable. Candidates should test their queries, verify the output using sample data and maintain readable comments explaining the purpose of each report.
